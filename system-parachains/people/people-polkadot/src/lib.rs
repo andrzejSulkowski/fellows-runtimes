@@ -26,6 +26,7 @@ pub mod genesis_config_presets;
 pub mod individuality;
 pub mod parameters;
 pub mod people;
+pub mod statement_allowance_migration;
 #[cfg(test)]
 mod tests;
 mod weights;
@@ -236,6 +237,9 @@ pub mod migrations {
 		indiv_pallet_resources::migration::v1::RecordGrantedAllowances<Runtime>,
 		// Single use! Remove once the upgrade carrying it is live.
 		indiv_pallet_resources::migration::v2::RecordConsumerAllowances<Runtime>,
+		// Single use! Remove once the upgrade carrying it is live. It must stay after
+		// `RecordConsumerAllowances`.
+		statement_allowance_migration::SetStatementAllowances,
 	);
 }
 
