@@ -21,7 +21,9 @@
 //! It must run after `indiv_pallet_resources::migration::v2::RecordConsumerAllowances`. That
 //! migration records every consumer with the limit that it reads when it runs, which is correct
 //! only while the limits hold the values under which the consumers registered. The defaults in
-//! [`crate::parameters`] keep those values for the same reason.
+//! [`crate::parameters`] keep those values for the same reason. Nobody may set
+//! `LitePersonStatementLimit` or `PersonStatementLimit` on the chain before the upgrade, also for
+//! that reason. `pre_upgrade` fails if one of them is set.
 
 use crate::{
 	parameters::{dynamic_params::statement_storage, RuntimeParameters},
@@ -80,6 +82,11 @@ impl Cursor {
 	}
 }
 
+/// A consumer before the migration: its account, the allowance that it holds and the allowance
+/// that it records.
+#[cfg(feature = "try-runtime")]
+type ConsumerSnapshot = (AccountId, StatementAllowance, BoundedStatementAllowance);
+
 /// Sets the statement allowance parameters and replaces the personhood statement allowance of
 /// every consumer over one or more blocks.
 ///
@@ -131,6 +138,19 @@ impl SetStatementAllowances {
 			),
 		]
 		.map(RuntimeParameters::StatementStorage)
+	}
+
+	/// Whether `parameter` is one of the two limits that `RecordConsumerAllowances` records.
+	#[cfg(feature = "try-runtime")]
+	fn is_person_limit(parameter: &RuntimeParameters) -> bool {
+		use statement_storage::Parameters;
+
+		matches!(
+			parameter,
+			RuntimeParameters::StatementStorage(
+				Parameters::LitePersonStatementLimit(..) | Parameters::PersonStatementLimit(..)
+			)
+		)
 	}
 
 	/// Sets every parameter of [`Self::parameters`], whatever its current value.
@@ -227,19 +247,41 @@ impl SteppedMigration for SetStatementAllowances {
 
 	#[cfg(feature = "try-runtime")]
 	fn pre_upgrade() -> Result<alloc::vec::Vec<u8>, sp_runtime::TryRuntimeError> {
-		frame_support::ensure!(
+		use frame_support::ensure;
+
+		ensure!(
 			Resources::on_chain_storage_version() == RESOURCES_STORAGE_VERSION,
 			"`Resources` must be at storage version 2 when the migration starts"
 		);
-		Ok((Consumers::<Runtime>::iter_keys().count() as u32).encode())
+		// `RecordConsumerAllowances` recorded the limits that it read. A limit that is set on the
+		// chain is not the limit under which the consumers registered.
+		for parameter in Self::parameters().into_iter().filter(Self::is_person_limit) {
+			let (key, _) = parameter.into_parts();
+			ensure!(
+				!pallet_parameters::Parameters::<Runtime>::contains_key(&key),
+				"the person limits must be unset when the migration starts"
+			);
+		}
+
+		let mut consumers = alloc::vec::Vec::<ConsumerSnapshot>::new();
+		for (account, info) in Consumers::<Runtime>::iter() {
+			let held = sp_statement_store::get_allowance(&account);
+			ensure!(
+				held.max_size >= info.allowance.max_size &&
+					held.max_count >= info.allowance.max_count,
+				"every consumer must hold at least the allowance that it records"
+			);
+			consumers.push((account, held, info.allowance));
+		}
+		Ok(consumers.encode())
 	}
 
 	#[cfg(feature = "try-runtime")]
 	fn post_upgrade(state: alloc::vec::Vec<u8>) -> Result<(), sp_runtime::TryRuntimeError> {
 		use frame_support::ensure;
 
-		let consumers_before =
-			u32::decode(&mut &state[..]).map_err(|_| "the state of `pre_upgrade` must decode")?;
+		let consumers = alloc::vec::Vec::<ConsumerSnapshot>::decode(&mut &state[..])
+			.map_err(|_| "the state of `pre_upgrade` must decode")?;
 
 		for parameter in Self::parameters() {
 			let (key, value) = parameter.into_parts();
@@ -249,21 +291,29 @@ impl SteppedMigration for SetStatementAllowances {
 			);
 		}
 
-		let mut consumers = 0u32;
-		for (account, info) in Consumers::<Runtime>::iter() {
+		ensure!(
+			Consumers::<Runtime>::iter_keys().count() == consumers.len(),
+			"the migration must keep every consumer"
+		);
+		for (account, held_before, recorded_before) in consumers {
+			let info = Consumers::<Runtime>::get(&account)
+				.ok_or("the migration must keep every consumer")?;
 			ensure!(
 				info.allowance == Self::credibility_allowance(&info.credibility).into(),
 				"every consumer must record the limit of its credibility"
 			);
+			// The consumer gives up the allowance that it recorded and receives the one that it
+			// records now. Every other allowance of the account stays.
 			let held = sp_statement_store::get_allowance(&account);
 			ensure!(
-				held.max_size >= info.allowance.max_size &&
-					held.max_count >= info.allowance.max_count,
-				"every consumer must hold at least the allowance that it records"
+				u64::from(held.max_size) + u64::from(recorded_before.max_size) ==
+					u64::from(held_before.max_size) + u64::from(info.allowance.max_size) &&
+					u64::from(held.max_count) + u64::from(recorded_before.max_count) ==
+						u64::from(held_before.max_count) +
+							u64::from(info.allowance.max_count),
+				"every consumer must exchange exactly its recorded allowance for its new limit"
 			);
-			consumers += 1;
 		}
-		ensure!(consumers == consumers_before, "the migration must keep every consumer");
 		Ok(())
 	}
 }
@@ -525,6 +575,102 @@ mod tests {
 				assert_eq!(recorded_allowance(account), LITE_LIMIT);
 			}
 		});
+	}
+
+	#[cfg(feature = "try-runtime")]
+	#[test]
+	fn hooks_accept_every_kind_of_consumer() {
+		new_test_ext().execute_with(|| {
+			insert_consumer(&account(1), Credibility::Lite, OLD_LITE_LIMIT);
+			insert_consumer(&account(2), person(false), OLD_PERSON_LIMIT);
+			insert_consumer(&account(3), person(true), OLD_LITE_LIMIT);
+			// A consumer that already holds the new limit.
+			insert_consumer(&account(4), Credibility::Lite, LITE_LIMIT);
+			increase_allowance_by(account(2), OTHER_ALLOWANCE.into());
+
+			let state =
+				SetStatementAllowances::pre_upgrade().expect("the pre-upgrade check passes");
+			assert_eq!(SetStatementAllowances::step(None, &mut WeightMeter::new()), Ok(None));
+			assert_eq!(SetStatementAllowances::post_upgrade(state), Ok(()));
+		});
+	}
+
+	#[cfg(feature = "try-runtime")]
+	#[test]
+	fn pre_upgrade_rejects_a_person_limit_that_is_set() {
+		use statement_storage::Parameters;
+
+		// The check does not depend on the value, so the test sets the default one.
+		for parameter in [
+			Parameters::LitePersonStatementLimit(
+				statement_storage::LitePersonStatementLimit,
+				Some(OLD_LITE_LIMIT),
+			),
+			Parameters::PersonStatementLimit(
+				statement_storage::PersonStatementLimit,
+				Some(OLD_PERSON_LIMIT),
+			),
+		] {
+			new_test_ext().execute_with(|| {
+				insert_consumer(&account(1), Credibility::Lite, OLD_LITE_LIMIT);
+				assert!(SetStatementAllowances::pre_upgrade().is_ok());
+
+				let (key, value) = RuntimeParameters::StatementStorage(parameter).into_parts();
+				pallet_parameters::Parameters::<Runtime>::set(key, value);
+				assert!(SetStatementAllowances::pre_upgrade().is_err());
+			});
+		}
+	}
+
+	#[cfg(feature = "try-runtime")]
+	#[test]
+	fn pre_upgrade_rejects_a_consumer_that_holds_less_than_it_records() {
+		for missing in [
+			StatementAllowance { max_count: 1, max_size: 0 },
+			StatementAllowance { max_count: 0, max_size: 1 },
+		] {
+			new_test_ext().execute_with(|| {
+				let account = account(1);
+				insert_consumer(&account, Credibility::Lite, OLD_LITE_LIMIT);
+				assert!(SetStatementAllowances::pre_upgrade().is_ok());
+
+				decrease_allowance_by(&account, missing);
+				assert!(SetStatementAllowances::pre_upgrade().is_err());
+			});
+		}
+	}
+
+	#[cfg(feature = "try-runtime")]
+	#[test]
+	fn post_upgrade_rejects_an_allowance_that_is_not_exact() {
+		const ONE_STATEMENT: StatementAllowance = StatementAllowance { max_count: 1, max_size: 0 };
+		const ONE_BYTE: StatementAllowance = StatementAllowance { max_count: 0, max_size: 1 };
+
+		/// Runs the migration and the post-upgrade check. `change` runs between the two.
+		fn post_upgrade_after(
+			change: impl FnOnce(&AccountId),
+		) -> Result<(), sp_runtime::TryRuntimeError> {
+			new_test_ext().execute_with(|| {
+				let account = account(1);
+				insert_consumer(&account, Credibility::Lite, OLD_LITE_LIMIT);
+				let state =
+					SetStatementAllowances::pre_upgrade().expect("the pre-upgrade check passes");
+				assert_eq!(SetStatementAllowances::step(None, &mut WeightMeter::new()), Ok(None));
+
+				change(&account);
+				SetStatementAllowances::post_upgrade(state)
+			})
+		}
+
+		assert_eq!(post_upgrade_after(|_| ()), Ok(()));
+		assert!(
+			post_upgrade_after(|account| increase_allowance_by(account, ONE_STATEMENT)).is_err()
+		);
+		assert!(post_upgrade_after(|account| increase_allowance_by(account, ONE_BYTE)).is_err());
+		assert!(
+			post_upgrade_after(|account| decrease_allowance_by(account, ONE_STATEMENT)).is_err()
+		);
+		assert!(post_upgrade_after(|account| decrease_allowance_by(account, ONE_BYTE)).is_err());
 	}
 
 	#[test]
