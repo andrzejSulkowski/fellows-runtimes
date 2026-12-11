@@ -18,7 +18,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Changed
 
-- People Polkadot: the accounts API and notification statement allowances are dynamic parameters that Root or the Technical Maintenance voice can change. Both keep their current values, so the migration records the allowance existing entries were granted ([#1306](https://github.com/polkadot-fellows/runtimes/pull/1306)).
+- People Polkadot: the accounts API and notification statement allowances are dynamic parameters that Root or the Technical Maintenance voice can change. A migration records the allowance that existing entries were granted ([#1306](https://github.com/polkadot-fellows/runtimes/pull/1306)).
+- People Polkadot: a migration sets the statement allowance parameters to the values that People Paseo Next uses and gives every registered consumer the new limit of its credibility ([individuality-community#235](https://github.com/paritytech/individuality-community/pull/235), [#1306](https://github.com/polkadot-fellows/runtimes/pull/1306)). It runs after the migration that records the consumer allowances and writes the values to `pallet-parameters`, so the code defaults keep the previous values.
+  - `AccountsApiAllowance`: 500 KiB and 2 statements to 50 KiB and 2.
+  - `NotificationAllowance`: 10 KiB and 1 statement to 2560 bytes and 1.
+  - `StmtStoreSlotsPerPeriod` and `LiteStmtStoreSlotsPerPeriod`: 20 and 10 to 70 and 50.
+  - `NotificationSlotsPerPeriod` and `LiteNotificationSlotsPerPeriod`: 16 and 8 to 70 and 50.
+  - `LitePersonStatementLimit`: 50 KiB and 15 statements to 100 KiB and 50.
+  - `PersonStatementLimit`: 100 KiB and 30 statements to 1 MiB and 200.
 - People Polkadot: a multi-block migration records in every `indiv-pallet-resources` consumer the personhood statement allowance it was granted, so a later change of the person statement limits revokes the right amount ([individuality-community#207](https://github.com/paritytech/individuality-community/pull/207), [#1306](https://github.com/polkadot-fellows/runtimes/pull/1306)). The `transaction_version` goes from 0 to 1.
 - Asset Hub Polkadot: the dotNS gateway keeps its limits on contract call weight, signature validity and future clock skew in its own storage, where `DotnsGateway::set_limits` moves them between fixed bounds ([individuality-community#253](https://github.com/paritytech/individuality-community/pull/253), [#1306](https://github.com/polkadot-fellows/runtimes/pull/1306)). They start at the values of the `DotnsMaxContractCallWeight`, `DotnsMaxValiditySeconds` and `DotnsMaxFutureSkewSeconds` dynamic parameters, which are removed. The pallet also gains a maintainer account, which calls allow-listed dotNS contract functions through `DotnsGateway::call_as_maintainer`. `Root`, `WhitelistedCaller` and `TechnicalMaintenance` set the limits and call as the maintainer, as they set the removed parameters before. Only `Root` manages the allow-list.
 
