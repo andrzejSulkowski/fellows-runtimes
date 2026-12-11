@@ -372,7 +372,13 @@ mod tests {
 		increase_allowance_by(account, allowance.clone().into());
 		Consumers::<Runtime>::insert(
 			account,
-			ConsumerInfo { identifier_key: [0; 65], credibility, allowance },
+			ConsumerInfo {
+				identifier_key: [0; 65],
+				full_username: None,
+				lite_username: Default::default(),
+				credibility,
+				allowance,
+			},
 		);
 	}
 

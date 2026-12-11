@@ -65,8 +65,10 @@ use polkadot_runtime_constants::system_parachain::ASSET_HUB_ID;
 use scale_info::TypeInfo;
 #[cfg(feature = "runtime-benchmarks")]
 use sp_runtime::MultiSignature;
-use sp_runtime::{traits::ConstI8, DispatchError, DispatchResult};
-use sp_statement_store::StatementAllowance;
+use sp_runtime::{
+	traits::{AccountIdConversion, ConstI8},
+	DispatchError, DispatchResult,
+};
 use system_parachains_constants::polkadot::{
 	consensus::elastic_scaling::{DAYS as PARA_DAYS, MINUTES as PARA_MINUTES},
 	INDIVIDUALITY_NETWORK_SUFFIX,
@@ -93,9 +95,10 @@ use crate::parameters::dynamic_params;
 /// functionality supplied by `pallet-assets-holder`.
 pub type AssetsWithHolder = CombineAssetsWithHolder<Assets, AssetsHolder>;
 
-/// The asset that score payouts are denominated in, held here as a reserve-backed asset whose id
-/// is its location.
-pub type ScoreAssetLocation = dynamic_params::external_asset::AssetLocation;
+/// The asset that score payouts are denominated in: DOT, by its location as a `pallet-assets` id.
+///
+/// The score pot is not funded, so Root cannot schedule payouts and they stay disabled.
+pub type ScoreAssetLocation = xcm_config::RelayLocation;
 
 /// The score payout asset as a single fungible.
 pub type ScoreFungibleAsset = ItemOf<AssetsWithHolder, ScoreAssetLocation, AccountId>;
@@ -261,14 +264,17 @@ parameter_types! {
 }
 
 parameter_types! {
+	pub const MinUsernameLength: u32 = 6;
 	pub const PersonAuthDuration: u32 = 2 * 24 * 60 * 60; // 2 days
 	pub const MinPersonAuthUpdateInterval: u32 = 24 * 60 * 60; // 1 day
+	pub const MaxReservationQueueLength: u32 = 10;
 }
 
 impl indiv_pallet_resources::Config for Runtime {
 	type WeightInfo = weights::indiv_pallet_resources::WeightInfo<Runtime>;
 	type Suffix = NetworkSuffix;
 	type MemberService = Members;
+	type MinUsernameLength = MinUsernameLength;
 	type PersonAuthDuration = PersonAuthDuration;
 	type AccountsApiAllowance = crate::parameters::AccountsApiAllowance;
 	type StmtStoreSlotsPerPeriod = crate::parameters::StmtStoreSlotsPerPeriod;
@@ -288,6 +294,8 @@ impl indiv_pallet_resources::Config for Runtime {
 	type OnStmtStoreSlotCleared = ClearStmtStoreHolderUsage;
 	type LitePersonStatementLimit = crate::parameters::LitePersonStatementLimit;
 	type PersonStatementLimit = crate::parameters::PersonStatementLimit;
+	type MaxReservationQueueLength = MaxReservationQueueLength;
+	type ManagerOrigin = RootOrTechnicalMaintenance;
 	type LongTermStoragePeriodDuration = ConstU32<{ 14 * 24 * 60 * 60 }>; // 2 weeks
 																	   // Long-term storage grace window, kept smaller than the storage period.
 	type LongTermStorageGraceWindow = ConstU32<{ 60 * 60 }>; // 1 hour
@@ -386,8 +394,10 @@ impl frame_support::traits::EnsureOrigin<RuntimeOrigin> for EnsureSiblingParacha
 }
 
 parameter_types! {
-	/// Weight charged locally for the `request_replay` call a subscriber dispatches on us.
-	pub ConstantWeight: Weight = Weight::from_parts(10_000, 0);
+	/// Cost of one ring root in a `process_ring_updates` batch on Asset Hub Polkadot, which
+	/// `request_replay` charges per requested index. Re-derive it when the weights of
+	/// `indiv_pallet_members_subscriber` on Asset Hub Polkadot change.
+	pub MembersReplayRemoteWeight: Weight = Weight::from_parts(1_200_000_000, 3_500);
 }
 
 /// Pallet index of `MembersSubscriber` in Asset Hub Polkadot's `construct_runtime!`.
@@ -433,7 +443,7 @@ impl indiv_pallet_members_notifier::Config for Runtime {
 	type MaxCollections = ConstU32<100>;
 	type UpdateTriggerBlocks = ConstU32<1>;
 	type UpdateTriggerThreshold = ConstU32<1>;
-	type RequestReplayRemoteWeight = ConstantWeight;
+	type RequestReplayRemoteWeight = MembersReplayRemoteWeight;
 	type OffchainWorkerInterval = ConstU32<1>;
 	type StuckBatchTimeout = ConstU32<100>;
 	type ReplayCooldownSeconds = ConstU64<60>;
@@ -475,7 +485,8 @@ const STMT_STORE_HOLDER_RECOVERY_RELAY_BLOCKS: u32 = 150;
 ///
 /// `replace_statement_store_account` pays no transaction fee, so the origin restriction charges
 /// its weight and length fee against the slot holder's allowance instead. The estimate uses an
-/// ECDSA signature, as it has a slightly higher cost than sr/ed25519, and a mortal era.
+/// ECDSA signature, as it has a slightly higher cost than sr/ed25519, a mortal era, and the
+/// latest extension pipeline (version 2), which clients build against.
 fn stmt_store_replacement_fee() -> Balance {
 	use frame_support::{dispatch::GetDispatchInfo, weights::WeightToFee as _};
 	use sp_runtime::traits::ExtensionVariant;
@@ -489,11 +500,11 @@ fn stmt_store_replacement_fee() -> Balance {
 		});
 	let signature =
 		sp_runtime::MultiSignature::Ecdsa(sp_core::ecdsa::Signature::from_raw([0u8; 65]));
-	let tx_ext: TxExtensionV1 = (
+	let tx_ext: TxExtensionV2 = (
 		(
-			(),
 			pallet_verify_signature::VerifySignature::<Runtime>::Disabled,
 			indiv_pallet_people::extension::AsPerson::<Runtime>::new(None),
+			indiv_pallet_score::ScoreAsParticipant::<Runtime>::new(None),
 			indiv_pallet_people_lite::extension::PeopleLiteAuth::<Runtime>::new(None),
 			indiv_pallet_members::extension::AsMember::<Runtime>::new(None),
 			indiv_pallet_coinage::extension::AsCoinage::<Runtime>::new(None),
@@ -502,6 +513,7 @@ fn stmt_store_replacement_fee() -> Balance {
 					signature,
 				),
 			)),
+			indiv_pallet_honour::extension::VoterAuth::<Runtime>::new(None),
 			frame_system::AuthorizeCall::<Runtime>::new(),
 		),
 		indiv_pallet_origin_restriction::RestrictOrigin::<Runtime>::new(true),
@@ -518,7 +530,7 @@ fn stmt_store_replacement_fee() -> Balance {
 		.into();
 	let extrinsic = UncheckedExtrinsic::from_parts(
 		call,
-		generic::Preamble::General(ExtensionVariant::Other(TxExtensionOtherVersions::A(
+		generic::Preamble::General(ExtensionVariant::Other(TxExtensionOtherVersions::B(
 			sp_runtime::traits::PipelineAtVers::new(tx_ext),
 		))),
 	);
@@ -672,26 +684,6 @@ impl indiv_pallet_score::Config for Runtime {
 }
 
 parameter_types! {
-	// The game clients signal WebRTC over one session per peer, with a request and a response
-	// channel. Android caps a statement at 1 KiB. iOS uses the 500 KiB chat cap, but sends a
-	// compact SDP without candidates and at most 12 candidates per batch, which fit in 1 KiB. A
-	// player connects to up to 10 peers at once (its group and the next round's), so 20
-	// statements and 20 KiB, plus a margin of 4.
-	//
-	// Android:
-	// * Statement size: https://github.com/paritytech/polkadot-android-community/blob/31990f50c9a8abad8cc8fc57f9eb3dcdd8bb0de7/feature/videogame/impl/src/main/java/io/paritytech/polkadotapp/feature_videogame_impl/service/VideoGamePeerChannel.kt#L43
-	// * Connected peers: https://github.com/paritytech/polkadot-android-community/blob/31990f50c9a8abad8cc8fc57f9eb3dcdd8bb0de7/feature/videogame/impl/src/main/java/io/paritytech/polkadotapp/feature_videogame_impl/service/VideoGameSessionManager.kt#L152
-	// * Channels: https://github.com/paritytech/polkadot-android-community/blob/31990f50c9a8abad8cc8fc57f9eb3dcdd8bb0de7/feature/statement-store/impl/src/main/kotlin/io/paritytech/polkadotapp/feature_statement_store_impl/domain/sessions/codec/StatementChannels.kt#L12-L14
-	//
-	// iOS:
-	// * Statement size: https://github.com/paritytech/polkadot-ios-community/blob/78e12f8af0b2cc3a41d683014b00847d78104fc4/polkadot-app/Modules/DIMs/DIM2/Game/GameVideo/GameVideoViewFactory.swift#L117
-	// * Signal batches: https://github.com/paritytech/polkadot-ios-community/blob/78e12f8af0b2cc3a41d683014b00847d78104fc4/polkadot-app/Modules/ChatCall/Connection/PeerConnectionSignalBatcher.swift#L13-L39
-	// * Connected peers: https://github.com/paritytech/polkadot-ios-community/blob/78e12f8af0b2cc3a41d683014b00847d78104fc4/polkadot-app/Modules/DIMs/DIM2/Game/Services/GameVideo/GameVideoService.swift#L244
-	// * Channels: https://github.com/paritytech/polkadot-ios-community/blob/78e12f8af0b2cc3a41d683014b00847d78104fc4/Packages/MessageExchangeKit/Sources/Models/StatementChannelFactory.swift#L15-L23
-	pub PlayerStatementLimit: StatementAllowance = StatementAllowance {
-		max_size: 24 * 1024,
-		max_count: 24,
-	};
 	/// The tenure credits a player earns in one game at most. Each takes a credit slot after the
 	/// game's 18 report slots, out of the 128 a claimant has per game.
 	pub const MaxTenureThresholds: u32 = 8;
@@ -700,6 +692,7 @@ parameter_types! {
 	/// first, and a person earns 6 credits a game from 13 games on.
 	pub DefaultTenureThresholds: BoundedVec<indiv_pallet_game::GamesAttended, MaxTenureThresholds> =
 		BoundedVec::truncate_from(vec![0, 1, 2, 4, 8, 13]);
+	pub GameAirdropSource: AccountId = PalletId(*b"pop/gads").into_account_truncating();
 }
 
 impl indiv_pallet_game::Config for Runtime {
@@ -729,7 +722,7 @@ impl indiv_pallet_game::Config for Runtime {
 	type DefaultPhaseDurations = GamePhaseDurations;
 	type MinStepPhaseDuration = ConstU32<{ 2 * (crate::SLOT_DURATION / 1_000) as u32 }>;
 	type AccountSignature = Signature;
-	type PlayerStatementLimit = PlayerStatementLimit;
+	type PlayerStatementLimit = crate::parameters::PlayerStatementLimit;
 	type PeopleVoteWeight = ConstUint<2>;
 	type CandidateVoteWeight = ConstUint<1>;
 	// Groups have at least three players, so a game's `max_group_size` is 4 to `MaxGroupSize`.
@@ -742,7 +735,7 @@ impl indiv_pallet_game::Config for Runtime {
 	type AirdropAssetId = <Runtime as pallet_assets::Config>::AssetId;
 	type AirdropAssetBalance = Balance;
 	type Airdrop = Airdrop;
-	type AirdropSource = crate::parameters::GameAirdropSource;
+	type AirdropSource = GameAirdropSource;
 	#[cfg(feature = "runtime-benchmarks")]
 	type BenchmarkHelper = benchmark_utils::GamePalletBenchmarkHelper;
 }
@@ -911,6 +904,10 @@ impl indiv_pallet_airdrop::Config for Runtime {
 	type BenchmarkHelper = benchmark_utils::AirdropBenchmarkHelper;
 }
 
+parameter_types! {
+	pub PeopleAirdropsPrizeSource: AccountId = PalletId(*b"pop/pads").into_account_truncating();
+}
+
 impl indiv_pallet_people_airdrops::Config for Runtime {
 	type WeightInfo = weights::indiv_pallet_people_airdrops::WeightInfo<Runtime>;
 	type Suffix = NetworkSuffix;
@@ -919,13 +916,31 @@ impl indiv_pallet_people_airdrops::Config for Runtime {
 	type AirdropAssetBalance = Balance;
 	type Airdrop = Airdrop;
 	type ManagerOrigin = EnsureRoot<Self::AccountId>;
-	type PrizeSource = crate::parameters::PeopleAirdropsPrizeSource;
+	type PrizeSource = PeopleAirdropsPrizeSource;
 	type Randomness = indiv_pallet_relay_randomness::RelayBlockRandomness<Runtime>;
 	type UnixTime = RuntimeClock;
 	type MaxScheduleBatch = ConstU32<16>;
 	type MaxRegisterBatch = ConstU32<16>;
 	#[cfg(feature = "runtime-benchmarks")]
 	type BenchmarkHelper = benchmark_utils::PeopleAirdropsBenchmarkHelper;
+}
+
+parameter_types! {
+	/// Time a point stays frozen after its voter bestows or clears it.
+	pub const HonourPointFreezeDuration: indiv_pallet_honour::Seconds = 48 * 60 * 60;
+	/// Time an honour transaction stays valid after its `call_valid_from`. The pallet requires it
+	/// to be at most [`HonourPointFreezeDuration`].
+	pub const HonourCallMortality: indiv_pallet_honour::Seconds = 5 * 60;
+}
+
+impl indiv_pallet_honour::Config for Runtime {
+	type WeightInfo = weights::indiv_pallet_honour::WeightInfo<Runtime>;
+	type MemberService = Members;
+	type Clock = RuntimeClock;
+	type PointFreezeDuration = HonourPointFreezeDuration;
+	type CallMortality = HonourCallMortality;
+	#[cfg(feature = "runtime-benchmarks")]
+	type BenchmarkHelper = benchmark_utils::HonourBenchmarkHelper;
 }
 
 /// Grants an account a data allowance on the Bulletin Chain, which is where long-term person data
@@ -1677,6 +1692,62 @@ pub mod benchmark_utils {
 					.expect("benchmark: lite proof must be creatable");
 
 			indiv_pallet_people::MembershipProof { proof, ring: ring_index, revision: 0 }
+		}
+	}
+
+	pub struct HonourBenchmarkHelper;
+	impl indiv_pallet_honour::benchmarking::BenchmarkHelper<Runtime> for HonourBenchmarkHelper {
+		fn set_time(now: indiv_pallet_honour::Seconds) {
+			pallet_timestamp::Now::<Runtime>::put(now.saturating_mul(1_000));
+		}
+
+		fn seed_and_create_proof(
+			contexts: &[Context],
+			message: &[u8],
+		) -> indiv_pallet_honour::RingProofOf<Runtime> {
+			// Build a people ring with one member in the member service. This is the targeted
+			// setup of the proof benchmarks of `indiv_pallet_people`, which costs less than the
+			// full `process_maintenance` sweep on every benchmark repeat.
+			indiv_pallet_people::Pallet::<Runtime>::initialize_people_collection();
+			let ring_exponent = <Runtime as indiv_pallet_people::Config>::RingExponent::get();
+			Members::initialize_chunks(ring_exponent);
+
+			let secret = BandersnatchVrfVerifiable::new_secret(sp_crypto_hashing::twox_256(
+				b"honour-bench-voter",
+			));
+			let member = BandersnatchVrfVerifiable::member_from_secret(&secret);
+
+			// The people collection onboards in cohorts of `PEOPLE_ONBOARDING_SIZE`, so a lone
+			// voter would stay queued and the ring would be built without it.
+			indiv_pallet_members::OnboardingSize::<Runtime>::insert(
+				indiv_pallet_people::PEOPLE_MEMBER_IDENTIFIER,
+				1,
+			);
+			let ring_index: RingIndex = 0;
+			Members::add_members(indiv_pallet_people::PEOPLE_MEMBER_IDENTIFIER, vec![member])
+				.expect("benchmark: ring member must be added");
+			Members::onboard_all_and_build_ring(
+				indiv_pallet_people::PEOPLE_MEMBER_IDENTIFIER,
+				ring_index,
+			)
+			.expect("benchmark: people ring must be built");
+
+			// Open a commitment against the members of the ring that the member service built.
+			let ring_members =
+				Members::ring_members(indiv_pallet_people::PEOPLE_MEMBER_IDENTIFIER, ring_index);
+			let domain: RingDomainSize = ring_exponent
+				.try_into()
+				.expect("people ring exponent maps to a ring domain size");
+			let commitment =
+				BandersnatchVrfVerifiable::open(domain, &member, ring_members.into_iter())
+					.expect("benchmark: commitment must open");
+
+			let contexts = contexts.iter().map(|context| &context[..]).collect::<Vec<_>>();
+			let (proof, _) = BandersnatchVrfVerifiable::create_multi_context(
+				commitment, &secret, &contexts, message,
+			)
+			.expect("benchmark: proof must be creatable");
+			proof
 		}
 	}
 

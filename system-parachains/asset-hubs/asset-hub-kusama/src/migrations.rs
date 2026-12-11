@@ -15,6 +15,8 @@
 
 //! The runtime migrations per release.
 
+use crate::ad_migration;
+
 /// Unreleased migrations. Add new ones here:
 pub type Unreleased = (
 	pallet_society::migrations::ReconcilePayoutsAccount<crate::Runtime>,
@@ -25,6 +27,13 @@ pub type Unreleased = (
 	cumulus_pallet_parachain_system::migration::MigrateV3ToV4<crate::Runtime>,
 	// polkadot-sdk#13333: `ChildBountyCount` left the pallet; its raw value is still on chain.
 	RemoveChildBountyCount,
+	// polkadot-sdk#12489: Appends a placeholder authority-discovery key to every collator's
+	// session keys.
+	ad_migration::AppendAuthorityDiscoveryKeys<
+		crate::Runtime,
+		crate::AdMigrationVersion,
+		ad_migration::KeysTranslator,
+	>,
 );
 
 frame_support::parameter_types! {
@@ -43,4 +52,12 @@ pub type RemoveChildBountyCount = frame_support::migrations::RemoveStorage<
 pub type SingleBlockMigrations = Unreleased;
 
 /// MBM migrations to apply on runtime upgrade.
-pub type MbmMigrations = ();
+pub type MbmMigrations = (
+	// polkadot-sdk#14063: Rewrites deletion queue entries of `pallet_revive` that have the old
+	// layout, and sets the storage version to 4.
+	pallet_revive::migrations::v4::Migration<crate::Runtime>,
+	// polkadot-sdk#14063: Keys the account maps of `pallet_revive` with `Blake2_128Concat`.
+	pallet_revive::migrations::v5::Migration<crate::Runtime>,
+	// polkadot-sdk#14151: Contract accounts are kept alive by references that the pallet holds.
+	pallet_revive::migrations::v6::Migration<crate::Runtime>,
+);

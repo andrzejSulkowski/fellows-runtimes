@@ -14,7 +14,6 @@ use indiv_support::{
 	statement_allowance::BoundedStatementAllowance,
 };
 use polkadot_runtime_constants::system_parachain::BULLETIN_ID;
-use sp_runtime::traits::AccountIdConversion;
 use xcm::latest::prelude::{Location, Parachain};
 
 const SECONDS_PER_DAY: u32 = 24 * 60 * 60;
@@ -30,7 +29,7 @@ pub const LONG_TERM_STORAGE_CLEANUP_LIMIT_CAP: u32 = 20;
 pub mod dynamic_params {
 	use super::*;
 
-	/// Per-person statement and notification storage limits.
+	/// Statement-store quotas and allowances for resources and the game.
 	#[dynamic_pallet_params]
 	#[codec(index = 0)]
 	pub mod statement_storage {
@@ -59,6 +58,27 @@ pub mod dynamic_params {
 		#[codec(index = 11)]
 		pub static PersonStatementLimit: BoundedStatementAllowance =
 			BoundedStatementAllowance { max_size: 100 * 1024, max_count: 30 };
+
+		// The game clients use one request and one response statement per peer for WebRTC
+		// signalling. A player can connect to up to 10 peers across two rounds, so allow
+		// 20 statements of 1 KiB plus a margin of 4 statements and 4 KiB.
+		//
+		// Android:
+		// * Statement size: https://github.com/paritytech/polkadot-android-community/blob/31990f50c9a8abad8cc8fc57f9eb3dcdd8bb0de7/feature/videogame/impl/src/main/java/io/paritytech/polkadotapp/feature_videogame_impl/service/VideoGamePeerChannel.kt#L43
+		// * Connected peers: https://github.com/paritytech/polkadot-android-community/blob/31990f50c9a8abad8cc8fc57f9eb3dcdd8bb0de7/feature/videogame/impl/src/main/java/io/paritytech/polkadotapp/feature_videogame_impl/service/VideoGameSessionManager.kt#L152
+		// * Channels: https://github.com/paritytech/polkadot-android-community/blob/31990f50c9a8abad8cc8fc57f9eb3dcdd8bb0de7/feature/statement-store/impl/src/main/kotlin/io/paritytech/polkadotapp/feature_statement_store_impl/domain/sessions/codec/StatementChannels.kt#L12-L14
+		//
+		// iOS uses the 500 KiB chat cap, but its compact SDP and batches of up to 12 ICE
+		// candidates are expected to fit in 1 KiB each:
+		// * Statement size: https://github.com/paritytech/polkadot-ios-community/blob/78e12f8af0b2cc3a41d683014b00847d78104fc4/polkadot-app/Modules/DIMs/DIM2/Game/GameVideo/GameVideoViewFactory.swift#L117
+		// * Signal batches: https://github.com/paritytech/polkadot-ios-community/blob/78e12f8af0b2cc3a41d683014b00847d78104fc4/polkadot-app/Modules/ChatCall/Connection/PeerConnectionSignalBatcher.swift#L13-L39
+		// * Connected peers: https://github.com/paritytech/polkadot-ios-community/blob/78e12f8af0b2cc3a41d683014b00847d78104fc4/polkadot-app/Modules/DIMs/DIM2/Game/Services/GameVideo/GameVideoService.swift#L244
+		// * Channels: https://github.com/paritytech/polkadot-ios-community/blob/78e12f8af0b2cc3a41d683014b00847d78104fc4/Packages/MessageExchangeKit/Sources/Models/StatementChannelFactory.swift#L15-L23
+		/// Per-player statement allowance for the game. Existing grants are updated during
+		/// player processing.
+		#[codec(index = 12)]
+		pub static PlayerStatementLimit: BoundedStatementAllowance =
+			BoundedStatementAllowance { max_size: 24 * 1024, max_count: 24 };
 	}
 
 	/// Bulletin destination and long-term storage allocation limits.
@@ -152,46 +172,7 @@ pub mod dynamic_params {
 		#[codec(index = 5)]
 		pub static MaxFreeUnloadTokensPerTimePeriod: u32 = 1000;
 	}
-
-	/// The external asset that score payouts are denominated in.
-	#[dynamic_pallet_params]
-	#[codec(index = 5)]
-	pub mod external_asset {
-		/// Unset by default: no asset has id `Here`, so score payouts fail until governance
-		/// points this at a registered asset. Changing it while the score pot holds funds strands
-		/// those funds in the previous asset.
-		#[codec(index = 0)]
-		pub static AssetLocation: Location = Location::here();
-	}
-
-	/// People airdrop draw funding.
-	#[dynamic_pallet_params]
-	#[codec(index = 6)]
-	pub mod people_airdrops {
-		/// Account funding the prize allocation of scheduled draws. The airdrop pallet records
-		/// the source per draw at scheduling time, so an update only affects draws scheduled
-		/// after it; draws already scheduled refund to the account they were funded from.
-		#[codec(index = 0)]
-		pub static PrizeSource: sp_runtime::AccountId32 =
-			PalletId(*b"pop/pads").into_account_truncating();
-	}
-
-	/// Game airdrop funding.
-	#[dynamic_pallet_params]
-	#[codec(index = 7)]
-	pub mod game {
-		/// Account funding the airdrops of games. The airdrop pallet records the source per
-		/// event at scheduling time, so an update only affects airdrops scheduled after it.
-		#[codec(index = 0)]
-		pub static AirdropSource: sp_runtime::AccountId32 =
-			PalletId(*b"pop/gads").into_account_truncating();
-	}
 }
-
-/// Any account is a valid prize source, so the value is read unclamped.
-pub type PeopleAirdropsPrizeSource = dynamic_params::people_airdrops::PrizeSource;
-/// Any account is a valid airdrop source, so the value is read unclamped.
-pub type GameAirdropSource = dynamic_params::game::AirdropSource;
 
 pub type AccountsApiAllowance =
 	StatementAllowanceGetter<dynamic_params::statement_storage::AccountsApiAllowance>;
@@ -201,6 +182,8 @@ pub type LitePersonStatementLimit =
 	StatementAllowanceGetter<dynamic_params::statement_storage::LitePersonStatementLimit>;
 pub type PersonStatementLimit =
 	StatementAllowanceGetter<dynamic_params::statement_storage::PersonStatementLimit>;
+pub type PlayerStatementLimit =
+	StatementAllowanceGetter<dynamic_params::statement_storage::PlayerStatementLimit>;
 
 /// Statement-store slots per period, kept non-zero.
 pub type StmtStoreSlotsPerPeriod =
@@ -316,10 +299,8 @@ impl EnsureOriginWithArg<RuntimeOrigin, RuntimeParametersKey> for DynamicParamet
 		use dynamic_params::{
 			bulletin_storage::ParametersKey as BulletinStorageKey,
 			coinage::ParametersKey as CoinageKey,
-			external_asset::ParametersKey as ExternalAssetKey, game::ParametersKey as GameKey,
 			lite_personhood::ParametersKey as LitePersonhoodKey,
 			origin_restriction::ParametersKey as OriginRestrictionKey,
-			people_airdrops::ParametersKey as PeopleAirdropsKey,
 			statement_storage::ParametersKey as StatementStorageKey,
 		};
 
@@ -335,7 +316,8 @@ impl EnsureOriginWithArg<RuntimeOrigin, RuntimeParametersKey> for DynamicParamet
 				StatementStorageKey::NotificationSlotsPerPeriod(_) |
 				StatementStorageKey::LiteNotificationSlotsPerPeriod(_) |
 				StatementStorageKey::LitePersonStatementLimit(_) |
-				StatementStorageKey::PersonStatementLimit(_),
+				StatementStorageKey::PersonStatementLimit(_) |
+				StatementStorageKey::PlayerStatementLimit(_),
 			) |
 			RuntimeParametersKey::BulletinStorage(
 				BulletinStorageKey::LongTermStorageClaimsPerPeriod(_) |
@@ -373,11 +355,7 @@ impl EnsureOriginWithArg<RuntimeOrigin, RuntimeParametersKey> for DynamicParamet
 				CoinageKey::UnloadTokenAllowancePerTimePeriodForPeople(_) |
 				CoinageKey::UnloadTokenAllowancePerTimePeriodForLitePeople(_) |
 				CoinageKey::MaxFreeUnloadTokensPerTimePeriod(_),
-			) |
-			RuntimeParametersKey::ExternalAsset(ExternalAssetKey::AssetLocation(_)) |
-			RuntimeParametersKey::PeopleAirdrops(PeopleAirdropsKey::PrizeSource(_)) |
-			RuntimeParametersKey::Game(GameKey::AirdropSource(_)) =>
-				frame_system::ensure_root(origin.clone()),
+			) => frame_system::ensure_root(origin.clone()),
 		}
 		.map_err(|_| origin)
 	}

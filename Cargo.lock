@@ -128,9 +128,9 @@ dependencies = [
 
 [[package]]
 name = "alloy-core"
-version = "1.2.1"
+version = "1.7.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ad31216895d27d307369daa1393f5850b50bbbd372478a9fa951c095c210627e"
+checksum = "c6a70852055d66af821d28497e690c95950020ed1ee4c7a0ab9b02a01ac75ee3"
 dependencies = [
  "alloy-dyn-abi",
  "alloy-json-abi",
@@ -141,9 +141,9 @@ dependencies = [
 
 [[package]]
 name = "alloy-dyn-abi"
-version = "1.5.7"
+version = "1.7.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cc2db5c583aaef0255aa63a4fe827f826090142528bba48d1bf4119b62780cad"
+checksum = "14b3b9990889736af898bd4e51f7d0c0228d6a9b9c3a5fecb3e6b25a7abc791c"
 dependencies = [
  "alloy-json-abi",
  "alloy-primitives",
@@ -152,7 +152,7 @@ dependencies = [
  "itoa",
  "serde",
  "serde_json",
- "winnow 0.7.10",
+ "winnow 1.0.4",
 ]
 
 [[package]]
@@ -231,9 +231,9 @@ dependencies = [
 
 [[package]]
 name = "alloy-json-abi"
-version = "1.5.7"
+version = "1.7.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e9dbe713da0c737d9e5e387b0ba790eb98b14dd207fe53eef50e19a5a8ec3dac"
+checksum = "858acd7fdad1e4a7057fd9c1b39c1f2cd6bcd57ebf3c56e2853c02ead049e816"
 dependencies = [
  "alloy-primitives",
  "alloy-sol-type-parser",
@@ -243,17 +243,18 @@ dependencies = [
 
 [[package]]
 name = "alloy-primitives"
-version = "1.5.7"
+version = "1.7.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "de3b431b4e72cd8bd0ec7a50b4be18e73dab74de0dba180eef171055e5d5926e"
+checksum = "d5e9dbd49258ac3ab893a481d46be29b58be7f734dcac46cd80b6b13ee36566c"
 dependencies = [
  "alloy-rlp",
  "bytes",
  "cfg-if",
  "const-hex",
  "derive_more 2.0.1",
+ "fixed-cache",
  "foldhash 0.2.0",
- "hashbrown 0.16.1",
+ "hashbrown 0.17.1",
  "indexmap 2.14.2",
  "itoa",
  "k256",
@@ -264,8 +265,9 @@ dependencies = [
  "rapidhash",
  "ruint",
  "rustc-hash 2.1.1",
+ "secp256k1 0.31.1",
  "serde",
- "sha3 0.10.8",
+ "sha3 0.11.0",
 ]
 
 [[package]]
@@ -303,13 +305,13 @@ dependencies = [
 
 [[package]]
 name = "alloy-sol-macro"
-version = "1.5.7"
+version = "1.7.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ab81bab693da9bb79f7a95b64b394718259fdd7e41dceeced4cad57cb71c4f6a"
+checksum = "60dd79f578c3912f1fc2a150dbeb8110b8cfb976c60f98ebf6de9d5da5965a2b"
 dependencies = [
  "alloy-sol-macro-expander",
  "alloy-sol-macro-input",
- "proc-macro-error2",
+ "proc-macro-error3",
  "proc-macro2",
  "quote",
  "syn 2.0.98",
@@ -317,27 +319,27 @@ dependencies = [
 
 [[package]]
 name = "alloy-sol-macro-expander"
-version = "1.5.7"
+version = "1.7.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "489f1620bb7e2483fb5819ed01ab6edc1d2f93939dce35a5695085a1afd1d699"
+checksum = "9edb8520f2f94275e1caa73c85207dcc78ec402a9a4c429240f9a0783a8f16c0"
 dependencies = [
  "alloy-sol-macro-input",
  "const-hex",
  "heck 0.5.0",
  "indexmap 2.14.2",
- "proc-macro-error2",
+ "proc-macro-error3",
  "proc-macro2",
  "quote",
- "sha3 0.10.8",
+ "sha3 0.11.0",
  "syn 2.0.98",
  "syn-solidity",
 ]
 
 [[package]]
 name = "alloy-sol-macro-input"
-version = "1.5.7"
+version = "1.7.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "56cef806ad22d4392c5fc83cf8f2089f988eb99c7067b4e0c6f1971fc1cca318"
+checksum = "66af2d9344882172993be5f5cbfd349fdfa52cb548f7af8715b446fb35ef6001"
 dependencies = [
  "const-hex",
  "dunce",
@@ -351,19 +353,19 @@ dependencies = [
 
 [[package]]
 name = "alloy-sol-type-parser"
-version = "1.5.7"
+version = "1.7.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a6df77fea9d6a2a75c0ef8d2acbdfd92286cc599983d3175ccdc170d3433d249"
+checksum = "77c2a8abc3334044013b23d5e438cc5dc802e5544cc42b713d0840d5185967cc"
 dependencies = [
  "serde",
- "winnow 0.7.10",
+ "winnow 1.0.4",
 ]
 
 [[package]]
 name = "alloy-sol-types"
-version = "1.5.7"
+version = "1.7.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "64612d29379782a5dde6f4b6570d9c756d734d760c0c94c254d361e678a6591f"
+checksum = "3e6f87cf007caa54e95455875fbd25879b008d0d9c7c340a2c258b3a3400a28c"
 dependencies = [
  "alloy-json-abi",
  "alloy-primitives",
@@ -373,9 +375,9 @@ dependencies = [
 
 [[package]]
 name = "alloy-trie"
-version = "0.9.5"
+version = "0.9.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3f14b5d9b2c2173980202c6ff470d96e7c5e202c65a9f67884ad565226df7fbb"
+checksum = "70c7c04b6e5a7a2325f53d38c319a47d01c3609b44845ac2801bac9643fe26b9"
 dependencies = [
  "alloy-primitives",
  "alloy-rlp",
@@ -1498,7 +1500,6 @@ dependencies = [
  "frame-support",
  "frame-system",
  "hex-literal",
- "integration-tests-helpers",
  "kusama-runtime-constants",
  "kusama-system-emulated-network",
  "pallet-accumulate-and-forward",
@@ -1562,6 +1563,7 @@ dependencies = [
  "pallet-assets",
  "pallet-assets-precompiles",
  "pallet-aura",
+ "pallet-authority-discovery",
  "pallet-authorship",
  "pallet-bags-list",
  "pallet-balances",
@@ -1693,7 +1695,6 @@ dependencies = [
  "frame-support",
  "frame-system",
  "hex-literal",
- "integration-tests-helpers",
  "pallet-asset-conversion",
  "pallet-assets",
  "pallet-balances",
@@ -1705,6 +1706,7 @@ dependencies = [
  "polkadot-runtime",
  "polkadot-runtime-common",
  "polkadot-runtime-constants",
+ "polkadot-system-emulated-common-tests",
  "polkadot-system-emulated-network",
  "sp-runtime 50.0.0",
  "sp-tracing",
@@ -1770,6 +1772,7 @@ dependencies = [
  "pallet-assets-holder",
  "pallet-assets-precompiles",
  "pallet-aura",
+ "pallet-authority-discovery",
  "pallet-authorship",
  "pallet-bags-list",
  "pallet-balances",
@@ -1781,6 +1784,7 @@ dependencies = [
  "pallet-delegated-staking",
  "pallet-election-provider-multi-block",
  "pallet-indices",
+ "pallet-kill-switch",
  "pallet-message-queue",
  "pallet-migrations",
  "pallet-multi-asset-bounties",
@@ -1802,14 +1806,18 @@ dependencies = [
  "pallet-session",
  "pallet-staking",
  "pallet-staking-async",
+ "pallet-staking-async-points-converter",
  "pallet-staking-async-rc-client",
  "pallet-staking-runtime-api",
  "pallet-timestamp",
  "pallet-transaction-payment",
  "pallet-transaction-payment-rpc-runtime-api",
  "pallet-treasury",
+ "pallet-tx-pause",
  "pallet-uniques",
  "pallet-utility",
+ "pallet-validator-collators",
+ "pallet-validator-set-announcer",
  "pallet-verify-signature",
  "pallet-vesting",
  "pallet-vesting-precompiles",
@@ -3244,12 +3252,14 @@ dependencies = [
  "frame-system",
  "indiv-pallet-resources",
  "indiv-support",
- "integration-tests-helpers",
+ "pallet-accumulate-and-forward",
+ "pallet-balances",
  "pallet-bulletin-transaction-storage",
  "pallet-message-queue",
  "pallet-xcm",
  "parachains-common",
  "people-polkadot-runtime",
+ "polkadot-system-emulated-common-tests",
  "polkadot-system-emulated-network",
  "staging-xcm",
  "staging-xcm-executor",
@@ -3282,6 +3292,7 @@ dependencies = [
  "log",
  "pallet-accumulate-and-forward",
  "pallet-aura",
+ "pallet-authority-discovery",
  "pallet-authorship",
  "pallet-balances",
  "pallet-bulletin-data-renewal",
@@ -3296,6 +3307,7 @@ dependencies = [
  "pallet-transaction-payment",
  "pallet-transaction-payment-rpc-runtime-api",
  "pallet-utility",
+ "pallet-validator-collators",
  "pallet-xcm",
  "pallet-xcm-benchmarks",
  "parachains-common",
@@ -3307,6 +3319,7 @@ dependencies = [
  "scale-info",
  "serde_json",
  "sp-api 45.0.0",
+ "sp-authority-discovery",
  "sp-block-builder",
  "sp-consensus-aura",
  "sp-core 44.0.0",
@@ -3687,10 +3700,10 @@ dependencies = [
  "emulated-integration-tests-common",
  "frame-support",
  "frame-system",
- "integration-tests-helpers",
  "pallet-asset-rate",
  "pallet-assets",
  "pallet-balances",
+ "pallet-kill-switch",
  "pallet-message-queue",
  "pallet-scheduler",
  "pallet-treasury",
@@ -4013,8 +4026,10 @@ dependencies = [
  "integration-tests-helpers",
  "kusama-runtime-constants",
  "kusama-system-emulated-network",
+ "pallet-accumulate-and-forward",
  "pallet-balances",
  "pallet-broker",
+ "pallet-collator-selection",
  "pallet-identity",
  "pallet-message-queue",
  "pallet-xcm",
@@ -4055,6 +4070,7 @@ dependencies = [
  "hex-literal",
  "kusama-runtime-constants",
  "log",
+ "migrator-types",
  "pallet-accumulate-and-forward",
  "pallet-aura",
  "pallet-authorship",
@@ -4127,7 +4143,6 @@ dependencies = [
  "emulated-integration-tests-common",
  "frame-support",
  "frame-system",
- "integration-tests-helpers",
  "pallet-balances",
  "pallet-broker",
  "pallet-message-queue",
@@ -4170,6 +4185,7 @@ dependencies = [
  "frame-try-runtime",
  "hex-literal",
  "log",
+ "migrator-types",
  "pallet-accumulate-and-forward",
  "pallet-aura",
  "pallet-authorship",
@@ -4570,8 +4586,7 @@ dependencies = [
 [[package]]
 name = "cumulus-pallet-parachain-system"
 version = "0.33.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ce1812a1edf1c3b857464f97471320e29885aed8c8589628a8b98112ad642467"
+source = "git+https://github.com/paritytech/polkadot-sdk?rev=b71d4edae336060ead10664d4e6bc8d78ddc1924#b71d4edae336060ead10664d4e6bc8d78ddc1924"
 dependencies = [
  "array-bytes 6.2.2",
  "bytes",
@@ -5559,7 +5574,6 @@ dependencies = [
  "emulated-integration-tests-common",
  "encointer-kusama-runtime",
  "frame-support",
- "integration-tests-helpers",
  "kusama-emulated-chain",
  "parachains-common",
  "polkadot-parachain-primitives",
@@ -6120,6 +6134,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5baebc0774151f905a1a2cc41989300b1e6fbb29aff0ceffa1064fdd3088d582"
 
 [[package]]
+name = "fixed-cache"
+version = "0.1.11"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "57b811067c17dd16568d50c522f03fa65227c7f602c88f77d38e7842c51ba964"
+dependencies = [
+ "equivalent",
+ "rapidhash",
+]
+
+[[package]]
 name = "fixed-hash"
 version = "0.8.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -6334,8 +6358,7 @@ dependencies = [
 [[package]]
 name = "frame-executive"
 version = "50.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8f2ef99e52edf9eb612106ded2836c9252359f6dd580eb4cd8d417a0f8c1eeae"
+source = "git+https://github.com/paritytech/polkadot-sdk?rev=b71d4edae336060ead10664d4e6bc8d78ddc1924#b71d4edae336060ead10664d4e6bc8d78ddc1924"
 dependencies = [
  "aquamarine",
  "frame-support",
@@ -6405,8 +6428,7 @@ dependencies = [
 [[package]]
 name = "frame-support"
 version = "50.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8926048f4c061d68be03159d9c3314f38b802bc9f656e98ec087a447931424e4"
+source = "git+https://github.com/paritytech/polkadot-sdk?rev=b71d4edae336060ead10664d4e6bc8d78ddc1924#b71d4edae336060ead10664d4e6bc8d78ddc1924"
 dependencies = [
  "aquamarine",
  "array-bytes 6.2.2",
@@ -6492,8 +6514,7 @@ dependencies = [
 [[package]]
 name = "frame-system"
 version = "50.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "102361c0c92e1b50b92574b21e60ae2de2ac8995bcae643995dcc5a5d1741949"
+source = "git+https://github.com/paritytech/polkadot-sdk?rev=b71d4edae336060ead10664d4e6bc8d78ddc1924#b71d4edae336060ead10664d4e6bc8d78ddc1924"
 dependencies = [
  "cfg-if",
  "docify",
@@ -6512,8 +6533,7 @@ dependencies = [
 [[package]]
 name = "frame-system-benchmarking"
 version = "51.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fdcbad3795d19ba94427cc93233191982e8ea4c606fdcf4f83cbf8c2719cfb02"
+source = "git+https://github.com/paritytech/polkadot-sdk?rev=b71d4edae336060ead10664d4e6bc8d78ddc1924#b71d4edae336060ead10664d4e6bc8d78ddc1924"
 dependencies = [
  "frame-benchmarking",
  "frame-support",
@@ -6908,7 +6928,6 @@ dependencies = [
  "emulated-integration-tests-common",
  "frame-support",
  "frame-system",
- "integration-tests-helpers",
  "kusama-system-emulated-network",
  "pallet-utility",
  "pallet-whitelist",
@@ -6929,7 +6948,6 @@ dependencies = [
  "emulated-integration-tests-common",
  "frame-support",
  "frame-system",
- "integration-tests-helpers",
  "pallet-utility",
  "pallet-whitelist",
  "pallet-xcm",
@@ -7061,6 +7079,9 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ed5909b6e89a2db4456e54cd5f673791d7eca6732202bbf2a9cc504fe2f9b84a"
 dependencies = [
  "allocator-api2",
+ "foldhash 0.2.0",
+ "serde",
+ "serde_core",
 ]
 
 [[package]]
@@ -7535,7 +7556,7 @@ dependencies = [
  "hyper 1.6.0",
  "libc",
  "pin-project-lite",
- "socket2 0.5.9",
+ "socket2 0.6.5",
  "tokio",
  "tower-service",
  "tracing",
@@ -7873,7 +7894,7 @@ dependencies = [
 [[package]]
 name = "indiv-pallet-airdrop"
 version = "0.1.0"
-source = "git+https://github.com/paritytech/individuality-community?rev=05f1ddabc3#05f1ddabc34b544e50f3d5753974243b6885866d"
+source = "git+https://github.com/paritytech/individuality-community?tag=v0.3.7#71fbe5f4c7e80d7ecbe86aef27f0c46eafb75fa7"
 dependencies = [
  "frame-benchmarking",
  "frame-support",
@@ -7897,7 +7918,7 @@ dependencies = [
 [[package]]
 name = "indiv-pallet-alias-accounts"
 version = "0.1.0"
-source = "git+https://github.com/paritytech/individuality-community?rev=05f1ddabc3#05f1ddabc34b544e50f3d5753974243b6885866d"
+source = "git+https://github.com/paritytech/individuality-community?tag=v0.3.7#71fbe5f4c7e80d7ecbe86aef27f0c46eafb75fa7"
 dependencies = [
  "frame-benchmarking",
  "frame-support",
@@ -7915,7 +7936,7 @@ dependencies = [
 [[package]]
 name = "indiv-pallet-chunks-manager"
 version = "0.1.0"
-source = "git+https://github.com/paritytech/individuality-community?rev=05f1ddabc3#05f1ddabc34b544e50f3d5753974243b6885866d"
+source = "git+https://github.com/paritytech/individuality-community?tag=v0.3.7#71fbe5f4c7e80d7ecbe86aef27f0c46eafb75fa7"
 dependencies = [
  "frame-benchmarking",
  "frame-support",
@@ -7931,7 +7952,7 @@ dependencies = [
 [[package]]
 name = "indiv-pallet-coinage"
 version = "0.1.0"
-source = "git+https://github.com/paritytech/individuality-community?rev=05f1ddabc3#05f1ddabc34b544e50f3d5753974243b6885866d"
+source = "git+https://github.com/paritytech/individuality-community?tag=v0.3.7#71fbe5f4c7e80d7ecbe86aef27f0c46eafb75fa7"
 dependencies = [
  "frame-benchmarking",
  "frame-support",
@@ -7953,7 +7974,7 @@ dependencies = [
 [[package]]
 name = "indiv-pallet-dotns-gateway"
 version = "0.1.0"
-source = "git+https://github.com/paritytech/individuality-community?rev=05f1ddabc3#05f1ddabc34b544e50f3d5753974243b6885866d"
+source = "git+https://github.com/paritytech/individuality-community?tag=v0.3.7#71fbe5f4c7e80d7ecbe86aef27f0c46eafb75fa7"
 dependencies = [
  "alloy-core",
  "frame-benchmarking",
@@ -7974,7 +7995,7 @@ dependencies = [
 [[package]]
 name = "indiv-pallet-dummy-dim"
 version = "0.1.0"
-source = "git+https://github.com/paritytech/individuality-community?rev=05f1ddabc3#05f1ddabc34b544e50f3d5753974243b6885866d"
+source = "git+https://github.com/paritytech/individuality-community?tag=v0.3.7#71fbe5f4c7e80d7ecbe86aef27f0c46eafb75fa7"
 dependencies = [
  "frame-benchmarking",
  "frame-support",
@@ -7990,7 +8011,7 @@ dependencies = [
 [[package]]
 name = "indiv-pallet-game"
 version = "0.1.0"
-source = "git+https://github.com/paritytech/individuality-community?rev=05f1ddabc3#05f1ddabc34b544e50f3d5753974243b6885866d"
+source = "git+https://github.com/paritytech/individuality-community?tag=v0.3.7#71fbe5f4c7e80d7ecbe86aef27f0c46eafb75fa7"
 dependencies = [
  "binary-merkle-tree",
  "cumulus-pallet-parachain-system",
@@ -8017,9 +8038,27 @@ dependencies = [
 ]
 
 [[package]]
+name = "indiv-pallet-honour"
+version = "0.1.0"
+source = "git+https://github.com/paritytech/individuality-community?tag=v0.3.7#71fbe5f4c7e80d7ecbe86aef27f0c46eafb75fa7"
+dependencies = [
+ "frame-benchmarking",
+ "frame-support",
+ "frame-system",
+ "indiv-support",
+ "log",
+ "parity-scale-codec",
+ "scale-info",
+ "sp-core 44.0.0",
+ "sp-crypto-hashing",
+ "sp-runtime 50.0.0",
+ "verifiable",
+]
+
+[[package]]
 name = "indiv-pallet-members"
 version = "0.1.0"
-source = "git+https://github.com/paritytech/individuality-community?rev=05f1ddabc3#05f1ddabc34b544e50f3d5753974243b6885866d"
+source = "git+https://github.com/paritytech/individuality-community?tag=v0.3.7#71fbe5f4c7e80d7ecbe86aef27f0c46eafb75fa7"
 dependencies = [
  "frame-benchmarking",
  "frame-support",
@@ -8039,7 +8078,7 @@ dependencies = [
 [[package]]
 name = "indiv-pallet-members-notifier"
 version = "0.1.0"
-source = "git+https://github.com/paritytech/individuality-community?rev=05f1ddabc3#05f1ddabc34b544e50f3d5753974243b6885866d"
+source = "git+https://github.com/paritytech/individuality-community?tag=v0.3.7#71fbe5f4c7e80d7ecbe86aef27f0c46eafb75fa7"
 dependencies = [
  "cumulus-primitives-core",
  "frame-benchmarking",
@@ -8062,7 +8101,7 @@ dependencies = [
 [[package]]
 name = "indiv-pallet-members-subscriber"
 version = "0.1.0"
-source = "git+https://github.com/paritytech/individuality-community?rev=05f1ddabc3#05f1ddabc34b544e50f3d5753974243b6885866d"
+source = "git+https://github.com/paritytech/individuality-community?tag=v0.3.7#71fbe5f4c7e80d7ecbe86aef27f0c46eafb75fa7"
 dependencies = [
  "frame-benchmarking",
  "frame-support",
@@ -8081,7 +8120,7 @@ dependencies = [
 [[package]]
 name = "indiv-pallet-network-suffix"
 version = "0.1.0"
-source = "git+https://github.com/paritytech/individuality-community?rev=05f1ddabc3#05f1ddabc34b544e50f3d5753974243b6885866d"
+source = "git+https://github.com/paritytech/individuality-community?tag=v0.3.7#71fbe5f4c7e80d7ecbe86aef27f0c46eafb75fa7"
 dependencies = [
  "frame-benchmarking",
  "frame-support",
@@ -8094,7 +8133,7 @@ dependencies = [
 [[package]]
 name = "indiv-pallet-nft-claims"
 version = "0.1.0"
-source = "git+https://github.com/paritytech/individuality-community?rev=05f1ddabc3#05f1ddabc34b544e50f3d5753974243b6885866d"
+source = "git+https://github.com/paritytech/individuality-community?tag=v0.3.7#71fbe5f4c7e80d7ecbe86aef27f0c46eafb75fa7"
 dependencies = [
  "binary-merkle-tree",
  "frame-benchmarking",
@@ -8114,7 +8153,7 @@ dependencies = [
 [[package]]
 name = "indiv-pallet-nft-credits"
 version = "0.1.0"
-source = "git+https://github.com/paritytech/individuality-community?rev=05f1ddabc3#05f1ddabc34b544e50f3d5753974243b6885866d"
+source = "git+https://github.com/paritytech/individuality-community?tag=v0.3.7#71fbe5f4c7e80d7ecbe86aef27f0c46eafb75fa7"
 dependencies = [
  "binary-merkle-tree",
  "cumulus-primitives-core",
@@ -8136,7 +8175,7 @@ dependencies = [
 [[package]]
 name = "indiv-pallet-origin-restriction"
 version = "0.1.0"
-source = "git+https://github.com/paritytech/individuality-community?rev=05f1ddabc3#05f1ddabc34b544e50f3d5753974243b6885866d"
+source = "git+https://github.com/paritytech/individuality-community?tag=v0.3.7#71fbe5f4c7e80d7ecbe86aef27f0c46eafb75fa7"
 dependencies = [
  "frame-benchmarking",
  "frame-support",
@@ -8152,7 +8191,7 @@ dependencies = [
 [[package]]
 name = "indiv-pallet-people"
 version = "0.1.0"
-source = "git+https://github.com/paritytech/individuality-community?rev=05f1ddabc3#05f1ddabc34b544e50f3d5753974243b6885866d"
+source = "git+https://github.com/paritytech/individuality-community?tag=v0.3.7#71fbe5f4c7e80d7ecbe86aef27f0c46eafb75fa7"
 dependencies = [
  "frame-benchmarking",
  "frame-support",
@@ -8171,7 +8210,7 @@ dependencies = [
 [[package]]
 name = "indiv-pallet-people-airdrops"
 version = "0.1.0"
-source = "git+https://github.com/paritytech/individuality-community?rev=05f1ddabc3#05f1ddabc34b544e50f3d5753974243b6885866d"
+source = "git+https://github.com/paritytech/individuality-community?tag=v0.3.7#71fbe5f4c7e80d7ecbe86aef27f0c46eafb75fa7"
 dependencies = [
  "frame-benchmarking",
  "frame-support",
@@ -8189,7 +8228,7 @@ dependencies = [
 [[package]]
 name = "indiv-pallet-people-lite"
 version = "0.1.0"
-source = "git+https://github.com/paritytech/individuality-community?rev=05f1ddabc3#05f1ddabc34b544e50f3d5753974243b6885866d"
+source = "git+https://github.com/paritytech/individuality-community?tag=v0.3.7#71fbe5f4c7e80d7ecbe86aef27f0c46eafb75fa7"
 dependencies = [
  "ed25519-zebra",
  "frame-benchmarking",
@@ -8209,7 +8248,7 @@ dependencies = [
 [[package]]
 name = "indiv-pallet-pgas"
 version = "0.1.0"
-source = "git+https://github.com/paritytech/individuality-community?rev=05f1ddabc3#05f1ddabc34b544e50f3d5753974243b6885866d"
+source = "git+https://github.com/paritytech/individuality-community?tag=v0.3.7#71fbe5f4c7e80d7ecbe86aef27f0c46eafb75fa7"
 dependencies = [
  "frame-benchmarking",
  "frame-support",
@@ -8228,7 +8267,7 @@ dependencies = [
 [[package]]
 name = "indiv-pallet-relay-randomness"
 version = "0.1.0"
-source = "git+https://github.com/paritytech/individuality-community?rev=05f1ddabc3#05f1ddabc34b544e50f3d5753974243b6885866d"
+source = "git+https://github.com/paritytech/individuality-community?tag=v0.3.7#71fbe5f4c7e80d7ecbe86aef27f0c46eafb75fa7"
 dependencies = [
  "cumulus-pallet-parachain-system",
  "cumulus-primitives-core",
@@ -8245,7 +8284,7 @@ dependencies = [
 [[package]]
 name = "indiv-pallet-resources"
 version = "0.1.0"
-source = "git+https://github.com/paritytech/individuality-community?rev=05f1ddabc3#05f1ddabc34b544e50f3d5753974243b6885866d"
+source = "git+https://github.com/paritytech/individuality-community?tag=v0.3.7#71fbe5f4c7e80d7ecbe86aef27f0c46eafb75fa7"
 dependencies = [
  "frame-benchmarking",
  "frame-support",
@@ -8267,7 +8306,7 @@ dependencies = [
 [[package]]
 name = "indiv-pallet-scarcity"
 version = "0.1.0"
-source = "git+https://github.com/paritytech/individuality-community?rev=05f1ddabc3#05f1ddabc34b544e50f3d5753974243b6885866d"
+source = "git+https://github.com/paritytech/individuality-community?tag=v0.3.7#71fbe5f4c7e80d7ecbe86aef27f0c46eafb75fa7"
 dependencies = [
  "derive-where",
  "frame-benchmarking",
@@ -8285,7 +8324,7 @@ dependencies = [
 [[package]]
 name = "indiv-pallet-score"
 version = "0.1.0"
-source = "git+https://github.com/paritytech/individuality-community?rev=05f1ddabc3#05f1ddabc34b544e50f3d5753974243b6885866d"
+source = "git+https://github.com/paritytech/individuality-community?tag=v0.3.7#71fbe5f4c7e80d7ecbe86aef27f0c46eafb75fa7"
 dependencies = [
  "frame-benchmarking",
  "frame-support",
@@ -8305,7 +8344,7 @@ dependencies = [
 [[package]]
 name = "indiv-precompile-personhood"
 version = "0.1.0"
-source = "git+https://github.com/paritytech/individuality-community?rev=05f1ddabc3#05f1ddabc34b544e50f3d5753974243b6885866d"
+source = "git+https://github.com/paritytech/individuality-community?tag=v0.3.7#71fbe5f4c7e80d7ecbe86aef27f0c46eafb75fa7"
 dependencies = [
  "frame-support",
  "frame-system",
@@ -8319,7 +8358,7 @@ dependencies = [
 [[package]]
 name = "indiv-precompile-support"
 version = "0.1.0"
-source = "git+https://github.com/paritytech/individuality-community?rev=05f1ddabc3#05f1ddabc34b544e50f3d5753974243b6885866d"
+source = "git+https://github.com/paritytech/individuality-community?tag=v0.3.7#71fbe5f4c7e80d7ecbe86aef27f0c46eafb75fa7"
 dependencies = [
  "frame-support",
  "frame-system",
@@ -8331,7 +8370,7 @@ dependencies = [
 [[package]]
 name = "indiv-support"
 version = "0.1.0"
-source = "git+https://github.com/paritytech/individuality-community?rev=05f1ddabc3#05f1ddabc34b544e50f3d5753974243b6885866d"
+source = "git+https://github.com/paritytech/individuality-community?tag=v0.3.7#71fbe5f4c7e80d7ecbe86aef27f0c46eafb75fa7"
 dependencies = [
  "ark-bls12-381-ext",
  "ark-ec 0.6.0",
@@ -8389,8 +8428,7 @@ dependencies = [
 name = "integration-tests-helpers"
 version = "1.0.0"
 dependencies = [
- "cumulus-pallet-xcmp-queue",
- "emulated-integration-tests-common",
+ "bp-bridge-hub-polkadot",
  "frame-support",
  "frame-system",
  "hex-literal",
@@ -8399,10 +8437,9 @@ dependencies = [
  "pallet-collator-selection",
  "pallet-message-queue",
  "pallet-xcm",
- "paste",
+ "parachains-common",
  "staging-xcm",
  "xcm-emulator",
- "xcm-runtime-apis",
 ]
 
 [[package]]
@@ -10030,9 +10067,9 @@ dependencies = [
 
 [[package]]
 name = "macro-string"
-version = "0.1.4"
+version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1b27834086c65ec3f9387b096d66e99f221cf081c2b738042aa252bcd41204e3"
+checksum = "59a9dbbfc75d2688ed057456ce8a3ee3f48d12eec09229f560f3643b9f275653"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -11036,8 +11073,7 @@ dependencies = [
 [[package]]
 name = "pallet-asset-conversion-precompiles"
 version = "0.10.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d40a1dd310b3ef05d8bf4255b76c6c1de6388535c4f2fe8f1211097a9f88612b"
+source = "git+https://github.com/paritytech/polkadot-sdk?rev=b71d4edae336060ead10664d4e6bc8d78ddc1924#b71d4edae336060ead10664d4e6bc8d78ddc1924"
 dependencies = [
  "frame-support",
  "frame-system",
@@ -11146,8 +11182,7 @@ dependencies = [
 [[package]]
 name = "pallet-assets-precompiles"
 version = "0.15.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0b4946e61f4af37d0e1c6c9236edbac19f250c85beb509065b871d65d945da00"
+source = "git+https://github.com/paritytech/polkadot-sdk?rev=b71d4edae336060ead10664d4e6bc8d78ddc1924#b71d4edae336060ead10664d4e6bc8d78ddc1924"
 dependencies = [
  "const-crypto",
  "ethereum-standards",
@@ -11550,8 +11585,7 @@ dependencies = [
 [[package]]
 name = "pallet-collective"
 version = "51.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "59c79af5a4f4ce26d428c3f6c52d9dd16b0c318787c5e756e422a2bd42b5a8be"
+source = "git+https://github.com/paritytech/polkadot-sdk?rev=b71d4edae336060ead10664d4e6bc8d78ddc1924#b71d4edae336060ead10664d4e6bc8d78ddc1924"
 dependencies = [
  "docify",
  "frame-benchmarking",
@@ -11610,6 +11644,7 @@ dependencies = [
  "log",
  "migrator-types",
  "pallet-balances",
+ "pallet-proxy",
  "parity-scale-codec",
  "scale-info",
  "sp-io 50.0.0",
@@ -12124,6 +12159,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "pallet-kill-switch"
+version = "0.1.0"
+dependencies = [
+ "frame-benchmarking",
+ "frame-support",
+ "frame-system",
+ "pallet-balances",
+ "pallet-tx-pause",
+ "parity-scale-codec",
+ "scale-info",
+ "sp-io 50.0.0",
+ "sp-runtime 50.0.0",
+]
+
+[[package]]
 name = "pallet-membership"
 version = "51.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -12215,8 +12265,7 @@ dependencies = [
 [[package]]
 name = "pallet-multisig"
 version = "51.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7115aa1c56c2da8512e40a936d98fb24a683374e33893e4af5eb5fb78030c80a"
+source = "git+https://github.com/paritytech/polkadot-sdk?rev=b71d4edae336060ead10664d4e6bc8d78ddc1924#b71d4edae336060ead10664d4e6bc8d78ddc1924"
 dependencies = [
  "log",
  "parity-scale-codec",
@@ -12423,8 +12472,7 @@ dependencies = [
 [[package]]
 name = "pallet-proxy"
 version = "51.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9562db357f139d06f0e4ec2c838e640bfc3cd66df490bc7d1c0350e9fd588332"
+source = "git+https://github.com/paritytech/polkadot-sdk?rev=b71d4edae336060ead10664d4e6bc8d78ddc1924#b71d4edae336060ead10664d4e6bc8d78ddc1924"
 dependencies = [
  "parity-scale-codec",
  "polkadot-sdk-frame",
@@ -12546,8 +12594,7 @@ dependencies = [
 [[package]]
 name = "pallet-recovery"
 version = "51.0.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f9ceb4726e5dc8ab4f072b9bd9caf5e246e14da863310f45405a115a006a22c8"
+source = "git+https://github.com/paritytech/polkadot-sdk?rev=b71d4edae336060ead10664d4e6bc8d78ddc1924#b71d4edae336060ead10664d4e6bc8d78ddc1924"
 dependencies = [
  "frame-support",
  "frame-system",
@@ -12600,8 +12647,7 @@ dependencies = [
 [[package]]
 name = "pallet-revive"
 version = "0.23.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ebde60baa93122ecfb9fe87280bdbd428a6d815d8dbb8720aad0808f2b6944ce"
+source = "git+https://github.com/paritytech/polkadot-sdk?rev=b71d4edae336060ead10664d4e6bc8d78ddc1924#b71d4edae336060ead10664d4e6bc8d78ddc1924"
 dependencies = [
  "alloy-consensus",
  "alloy-core",
@@ -12894,6 +12940,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "pallet-staking-async-points-converter"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d3ba0c0ce67fa09b6ad1e554a359062abefadf1daef48a43c543923ef063ef19"
+dependencies = [
+ "frame-benchmarking",
+ "frame-support",
+ "frame-system",
+ "parity-scale-codec",
+ "scale-info",
+ "sp-runtime 50.0.0",
+ "sp-staking",
+]
+
+[[package]]
 name = "pallet-staking-async-rc-client"
 version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -12967,8 +13028,7 @@ dependencies = [
 [[package]]
 name = "pallet-sudo"
 version = "51.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "64a29d367af760dc79fd8b989e80202a1e341c6833cb39d425567f9556d5c2a5"
+source = "git+https://github.com/paritytech/polkadot-sdk?rev=b71d4edae336060ead10664d4e6bc8d78ddc1924#b71d4edae336060ead10664d4e6bc8d78ddc1924"
 dependencies = [
  "docify",
  "frame-benchmarking",
@@ -13050,6 +13110,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "pallet-tx-pause"
+version = "32.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "07062d885d7017163dbafddd7a8d9218090bfbcb26b3be7c757e0dd2a3fb8734"
+dependencies = [
+ "docify",
+ "parity-scale-codec",
+ "polkadot-sdk-frame",
+ "scale-info",
+]
+
+[[package]]
 name = "pallet-uniques"
 version = "52.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -13067,8 +13139,7 @@ dependencies = [
 [[package]]
 name = "pallet-utility"
 version = "51.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "eebf624fd696c3aea2b9aaf9fad9004eefd202e07f28f9daed94786315029b03"
+source = "git+https://github.com/paritytech/polkadot-sdk?rev=b71d4edae336060ead10664d4e6bc8d78ddc1924#b71d4edae336060ead10664d4e6bc8d78ddc1924"
 dependencies = [
  "frame-benchmarking",
  "frame-support",
@@ -13078,6 +13149,45 @@ dependencies = [
  "sp-core 44.0.0",
  "sp-io 50.0.0",
  "sp-runtime 50.0.0",
+]
+
+[[package]]
+name = "pallet-validator-collators"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ff237e601a7ffbb17e080e6e6b0efdf8a6b8899fdf512f47e38031fce40e7265"
+dependencies = [
+ "cumulus-pallet-parachain-system",
+ "cumulus-primitives-core",
+ "frame-benchmarking",
+ "frame-support",
+ "frame-system",
+ "log",
+ "pallet-authorship",
+ "pallet-session",
+ "parity-scale-codec",
+ "rand 0.8.8",
+ "rand_chacha 0.3.1",
+ "scale-info",
+ "sp-runtime 50.0.0",
+ "sp-staking",
+ "sp-trie 48.0.0",
+]
+
+[[package]]
+name = "pallet-validator-set-announcer"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e75fe3637345448ca1df8c67a7f860a1838219bfb6946fd68d4cdaac9ee27cc2"
+dependencies = [
+ "frame-benchmarking",
+ "frame-support",
+ "frame-system",
+ "pallet-validator-collators",
+ "parity-scale-codec",
+ "scale-info",
+ "sp-runtime 50.0.0",
+ "sp-staking",
 ]
 
 [[package]]
@@ -13114,8 +13224,7 @@ dependencies = [
 [[package]]
 name = "pallet-vesting-precompiles"
 version = "0.9.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2a5165214e9caeda91302ae15fe58e1aa5b8877dade0a829bb980c527b9aec89"
+source = "git+https://github.com/paritytech/polkadot-sdk?rev=b71d4edae336060ead10664d4e6bc8d78ddc1924#b71d4edae336060ead10664d4e6bc8d78ddc1924"
 dependencies = [
  "alloy-core",
  "frame-benchmarking",
@@ -13135,8 +13244,7 @@ dependencies = [
 [[package]]
 name = "pallet-whitelist"
 version = "50.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "790e380d5547757bb3390ecc61b4cfefefec17d292b9cd3f9462e4af2350a658"
+source = "git+https://github.com/paritytech/polkadot-sdk?rev=b71d4edae336060ead10664d4e6bc8d78ddc1924#b71d4edae336060ead10664d4e6bc8d78ddc1924"
 dependencies = [
  "parity-scale-codec",
  "polkadot-sdk-frame",
@@ -13233,8 +13341,7 @@ dependencies = [
 [[package]]
 name = "pallet-xcm-precompiles"
 version = "0.14.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c246487e58f49f7e87f9f43f3149a0de09cfcef5ae06b21e0038e205b0da352b"
+source = "git+https://github.com/paritytech/polkadot-sdk?rev=b71d4edae336060ead10664d4e6bc8d78ddc1924#b71d4edae336060ead10664d4e6bc8d78ddc1924"
 dependencies = [
  "frame-support",
  "pallet-revive",
@@ -13648,6 +13755,7 @@ dependencies = [
  "log",
  "pallet-accumulate-and-forward",
  "pallet-aura",
+ "pallet-authority-discovery",
  "pallet-authorship",
  "pallet-balances",
  "pallet-collator-selection",
@@ -13673,6 +13781,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sp-api 45.0.0",
+ "sp-authority-discovery",
  "sp-block-builder",
  "sp-consensus-aura",
  "sp-core 44.0.0",
@@ -13725,7 +13834,6 @@ dependencies = [
  "indiv-pallet-members-subscriber",
  "indiv-pallet-people",
  "indiv-support",
- "integration-tests-helpers",
  "pallet-assets",
  "pallet-balances",
  "pallet-identity",
@@ -13739,6 +13847,7 @@ dependencies = [
  "polkadot-runtime",
  "polkadot-runtime-common",
  "polkadot-runtime-constants",
+ "polkadot-system-emulated-common-tests",
  "polkadot-system-emulated-network",
  "sp-io 50.0.0",
  "sp-runtime 50.0.0",
@@ -13779,6 +13888,7 @@ dependencies = [
  "indiv-pallet-coinage",
  "indiv-pallet-dummy-dim",
  "indiv-pallet-game",
+ "indiv-pallet-honour",
  "indiv-pallet-members",
  "indiv-pallet-members-notifier",
  "indiv-pallet-network-suffix",
@@ -13800,6 +13910,7 @@ dependencies = [
  "pallet-assets",
  "pallet-assets-holder",
  "pallet-aura",
+ "pallet-authority-discovery",
  "pallet-authorship",
  "pallet-balances",
  "pallet-collator-selection",
@@ -13814,6 +13925,7 @@ dependencies = [
  "pallet-transaction-payment",
  "pallet-transaction-payment-rpc-runtime-api",
  "pallet-utility",
+ "pallet-validator-collators",
  "pallet-verify-signature",
  "pallet-xcm",
  "pallet-xcm-benchmarks",
@@ -13827,6 +13939,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sp-api 45.0.0",
+ "sp-authority-discovery",
  "sp-block-builder",
  "sp-consensus-aura",
  "sp-core 44.0.0",
@@ -14133,8 +14246,7 @@ dependencies = [
 [[package]]
 name = "polkadot-primitives"
 version = "27.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9bd6e0e1412a8d32c47a20ca55a510724c4c18cae3a0bbec47490f907af1233b"
+source = "git+https://github.com/paritytech/polkadot-sdk?rev=b71d4edae336060ead10664d4e6bc8d78ddc1924#b71d4edae336060ead10664d4e6bc8d78ddc1924"
 dependencies = [
  "bitvec",
  "bounded-collections",
@@ -14276,8 +14388,7 @@ dependencies = [
 [[package]]
 name = "polkadot-runtime-common"
 version = "35.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4d26569547afa844e0133ec6b8b5922b4985b40de463d60da1ca0e7519cd74ee"
+source = "git+https://github.com/paritytech/polkadot-sdk?rev=b71d4edae336060ead10664d4e6bc8d78ddc1924#b71d4edae336060ead10664d4e6bc8d78ddc1924"
 dependencies = [
  "bitvec",
  "frame-benchmarking",
@@ -14361,8 +14472,7 @@ dependencies = [
 [[package]]
 name = "polkadot-runtime-parachains"
 version = "31.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9bdfeb431e5083c4e1c6f668be82985b39b65d6e40e9d6c4b8fca6d95933d00a"
+source = "git+https://github.com/paritytech/polkadot-sdk?rev=b71d4edae336060ead10664d4e6bc8d78ddc1924#b71d4edae336060ead10664d4e6bc8d78ddc1924"
 dependencies = [
  "bitflags 1.3.2",
  "bitvec",
@@ -14443,6 +14553,30 @@ dependencies = [
  "sp-storage 25.0.0",
  "sp-transaction-pool",
  "sp-version 48.0.0",
+]
+
+[[package]]
+name = "polkadot-system-emulated-common-tests"
+version = "1.0.0"
+dependencies = [
+ "asset-hub-polkadot-runtime",
+ "emulated-integration-tests-common",
+ "frame-support",
+ "frame-system",
+ "pallet-authorship",
+ "pallet-message-queue",
+ "pallet-session",
+ "pallet-staking-async",
+ "pallet-staking-async-points-converter",
+ "pallet-validator-collators",
+ "pallet-validator-set-announcer",
+ "pallet-xcm",
+ "parachains-common",
+ "parity-scale-codec",
+ "polkadot-system-emulated-network",
+ "sp-keyring",
+ "sp-staking",
+ "staging-xcm",
 ]
 
 [[package]]
@@ -14853,12 +14987,34 @@ dependencies = [
 ]
 
 [[package]]
+name = "proc-macro-error-attr3"
+version = "3.0.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "82366fd7d8b7a440d66d13418820c69df9b3908bcb1a0476d7f5ce5d12f5a04d"
+dependencies = [
+ "proc-macro2",
+ "quote",
+]
+
+[[package]]
 name = "proc-macro-error2"
 version = "2.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "11ec05c52be0a07b08061f7dd003e7d7092e0472bc731b4af7bb1ef876109802"
 dependencies = [
  "proc-macro-error-attr2",
+ "proc-macro2",
+ "quote",
+ "syn 2.0.98",
+]
+
+[[package]]
+name = "proc-macro-error3"
+version = "3.0.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b511283ea8a74b4b39447b128c5d00f03a356b7424554b13e298a5550100d9ac"
+dependencies = [
+ "proc-macro-error-attr3",
  "proc-macro2",
  "quote",
  "syn 2.0.98",
@@ -14933,8 +15089,6 @@ version = "1.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "14cae93065090804185d3b75f0bf93b8eeda30c7a9b4a33d3bdb3988d6229e50"
 dependencies = [
- "bit-set",
- "bit-vec",
  "bitflags 2.13.2",
  "lazy_static",
  "num-traits",
@@ -14942,8 +15096,6 @@ dependencies = [
  "rand_chacha 0.3.1",
  "rand_xorshift",
  "regex-syntax",
- "rusty-fork",
- "tempfile",
  "unarray",
 ]
 
@@ -15098,12 +15250,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "quick-error"
-version = "1.2.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a1d01941d82fa2ab50be1e79e6714289dd7cde78eba4c074bc5a4374f650dfe0"
-
-[[package]]
 name = "quick-protobuf"
 version = "0.8.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -15139,7 +15285,7 @@ dependencies = [
  "quinn-udp 0.5.4",
  "rustc-hash 2.1.1",
  "rustls 0.23.31",
- "socket2 0.5.9",
+ "socket2 0.6.5",
  "thiserror 2.0.21",
  "tokio",
  "tracing",
@@ -15189,7 +15335,7 @@ checksum = "47091c86514c2e11452cb228dee77037334b99d92a23e4c69aa5982261f39247"
 dependencies = [
  "cfg_aliases",
  "libc",
- "socket2 0.5.9",
+ "socket2 0.6.5",
  "tracing",
  "windows-sys 0.61.2",
 ]
@@ -16133,18 +16279,6 @@ name = "rustversion"
 version = "1.0.17"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "955d28af4278de8121b7ebeb796b6a45735dc01436d898801014aced2773a3d6"
-
-[[package]]
-name = "rusty-fork"
-version = "0.3.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cb3dcc6e454c328bb824492db107ab7c0ae8fcffe4ad210136ef014458c1bc4f"
-dependencies = [
- "fnv",
- "quick-error",
- "tempfile",
- "wait-timeout",
-]
 
 [[package]]
 name = "ruzstd"
@@ -21005,9 +21139,9 @@ dependencies = [
 
 [[package]]
 name = "syn-solidity"
-version = "1.5.7"
+version = "1.7.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "53f425ae0b12e2f5ae65542e00898d500d4d318b4baf09f40fd0d410454e9947"
+checksum = "eb6a2e3c7f7a3e4e83d1752cec5d1e357ced0cf96e85419b6a07f227db3def3a"
 dependencies = [
  "paste",
  "proc-macro2",
@@ -21113,7 +21247,10 @@ dependencies = [
  "frame-system",
  "log",
  "pallet-balances",
+ "pallet-collator-selection",
+ "pallet-validator-collators",
  "pallet-xcm",
+ "parachains-common",
  "parity-scale-codec",
  "polkadot-primitives",
  "scale-info",
@@ -21136,6 +21273,7 @@ dependencies = [
  "polkadot-primitives",
  "polkadot-runtime-constants",
  "smallvec",
+ "sp-authority-discovery",
  "sp-core 44.0.0",
  "sp-runtime 50.0.0",
  "staging-xcm",
@@ -21146,15 +21284,25 @@ name = "system-parachains-test-utils"
 version = "1.0.0"
 dependencies = [
  "cumulus-pallet-parachain-system",
+ "cumulus-pallet-xcm",
+ "cumulus-primitives-core",
  "frame-support",
  "frame-system",
  "pallet-accumulate-and-forward",
+ "pallet-aura",
+ "pallet-authorship",
  "pallet-balances",
+ "pallet-collator-selection",
  "pallet-session",
+ "pallet-validator-collators",
+ "pallet-xcm",
  "parachains-runtimes-test-utils",
  "parity-scale-codec",
+ "sp-io 50.0.0",
  "sp-keystore 0.50.0",
  "sp-runtime 50.0.0",
+ "staging-xcm",
+ "staging-xcm-executor",
 ]
 
 [[package]]
@@ -22215,15 +22363,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "wait-timeout"
-version = "0.2.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9f200f5b12eb75f8c1ed65abd4b2db8a6e1b138a20de009dacee265a2498f3f6"
-dependencies = [
- "libc",
-]
-
-[[package]]
 name = "walkdir"
 version = "2.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -23264,15 +23403,6 @@ name = "winnow"
 version = "0.6.18"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "68a9bda4691f099d435ad181000724da8e5899daa10713c2d432552b9ccd3a6f"
-dependencies = [
- "memchr",
-]
-
-[[package]]
-name = "winnow"
-version = "0.7.10"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c06928c8748d81b05c9be96aad92e1b6ff01833332f281e8cfca3be4b35fc9ec"
 dependencies = [
  "memchr",
 ]
