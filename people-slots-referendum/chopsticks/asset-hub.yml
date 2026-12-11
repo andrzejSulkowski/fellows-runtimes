@@ -1,0 +1,5 @@
+# Asset Hub Polkadot fork (para 1000). Serves ws://localhost:8001
+endpoint: wss://polkadot-asset-hub-rpc.polkadot.io
+port: 8001
+# Blocks are built only when the script asks for one (dev_newBlock).
+build-block-mode: Manual

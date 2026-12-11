@@ -1,0 +1,6 @@
+# pnpm 11 fails the install until each dependency build script is allowed or refused.
+allowBuilds:
+  # tsx needs the esbuild binary.
+  esbuild: true
+  # Only used by the Chopsticks `db` option, which the configs here do not set.
+  better-sqlite3: false

@@ -1,0 +1,5 @@
+# People Polkadot fork (para 1004). Serves ws://localhost:8002
+endpoint: wss://polkadot-people-rpc.polkadot.io
+port: 8002
+# Blocks are built only when the script asks for one (dev_newBlock).
+build-block-mode: Manual
